@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four-page A4 report directly from the archived experiment outputs."""
+"""Build the four-page A4 report and its reference page from archived results."""
 import argparse
 import json
 from pathlib import Path
@@ -14,6 +14,8 @@ from matplotlib.font_manager import FontProperties
 
 HERE = Path(__file__).resolve().parent
 TITLE = 'Residual-Aware Neural Spectral Capacity for Transformer Architecture Selection'
+REPOSITORY = 'https://github.com/wzhnbsixsixsix/CS5491-RA-NSC'
+RELEASE_TAG = 'final'
 METHODS = {
     'original_nsc': 'NSC', 'nsc_shortcut_bonus': 'NSC+', 'position_example': 'Pos.',
     'student': 'RA', 'ablation': 'Abl.', 'reported_parameters': 'Param.',
@@ -22,7 +24,8 @@ METHODS = {
 A4 = (210 / 25.4 * 72, 297 / 25.4 * 72)
 MARGIN = 25 / 25.4 * 72
 WIDTH = A4[0] - 2 * MARGIN
-LEADING = 14
+FONT_SIZE = 12
+LEADING = 13.8  # One line of 12 pt Times New Roman using its vertical font metrics.
 
 
 class Page:
@@ -86,10 +89,10 @@ class Page:
         self.y -= 6
 
     def save(self, pdf, number):
-        """Stop on page overflow before saving the page."""
-        if self.y < MARGIN - 5:
-            raise ValueError(f'Page {number} exceeds the 25 mm bottom margin by {MARGIN - self.y:.1f} pt')
-        self.put(A4[0] / 2, MARGIN - 15, number, align='center')
+        """Keep content and the page number inside the 25 mm page margins."""
+        if self.y < MARGIN + 2 * LEADING:
+            raise ValueError(f'Page {number} exceeds the space reserved for report content')
+        self.put(A4[0] / 2, MARGIN + LEADING, number, align='center')
         pdf.savefig(self.figure)
 
 
@@ -237,6 +240,35 @@ def results_page(pdf, fonts, development, final):
     page.save(pdf, 3)
 
 
+def plot_selection_regret(page, final):
+    """Compare one- and three-candidate regret for the residual-aware score."""
+    height = 154
+    left = MARGIN + 48
+    bottom = page.y - height + 22
+    chart = page.figure.add_axes([left / A4[0], bottom / A4[1],
+                                  (WIDTH - 56) / A4[0], (height - 32) / A4[1]])
+    for k, marker, line in [(1, 'o', '-'), (3, 's', '--')]:
+        rows = [row for row in final['selection'] if row['k'] == k]
+        caps = [row['parameter_cap'] // 1_000_000 for row in rows]
+        regrets = [row['methods']['student']['mean_regret'] for row in rows]
+        chart.plot(caps, regrets, color='#202020', marker=marker, linestyle=line,
+                   markerfacecolor='white' if k == 3 else '#202020', label=f'k = {k}',
+                   clip_on=False)
+    chart.set_xticks(caps, [f'{cap}M' for cap in caps])
+    chart.set_ylim(bottom=0)
+    chart.set_ylabel('Regret (PPL)', fontproperties=page.fonts['regular'])
+    for label in chart.get_xticklabels() + chart.get_yticklabels():
+        label.set_fontproperties(page.fonts['regular'])
+    chart.spines[['right', 'top']].set_visible(False)
+    chart.set_axisbelow(True)
+    chart.grid(axis='y', color='#d6d6d6', linewidth=0.5)
+    chart.legend(loc='upper left', ncol=2, frameon=False, prop=page.fonts['regular'])
+    page.y -= height
+    page.paragraph(
+        'Figure 1. Mean test-PPL regret by parameter cap. The two residual-aware curves '
+        'also describe original NSC and the shared-branch ablation on this holdout.')
+
+
 def discussion_page(pdf, fonts, development, final, pilot, freeze):
     """Interpret held-out results and describe their scope and reproducibility."""
     page = Page(fonts)
@@ -261,6 +293,7 @@ def discussion_page(pdf, fonts, development, final, pilot, freeze):
     page.paragraph(
         selection_comparison(final, 'original_nsc', 'NSC') + ' '
         + selection_comparison(final, 'ablation', 'the shared-branch ablation'))
+    plot_selection_regret(page, final)
     page.paragraph(
         'The development and held-out architectures come from one archive. Each has one '
         'recorded trained outcome, and the archive omits seeds and parts of the training '
@@ -277,20 +310,26 @@ def discussion_page(pdf, fonts, development, final, pilot, freeze):
         'That timing is specific to the small synthetic workload and provides no trained '
         'outcomes for the architecture panel.')
     page.heading('Reproducibility')
-    address = 'https://github.com/wzhnbsixsixsix/CS5491-RA-NSC'
-    page.canvas.text(MARGIN, page.y, address, va='top', url=address,
+    page.canvas.text(MARGIN, page.y, REPOSITORY, va='top', url=REPOSITORY,
                      fontproperties=fonts['regular'])
     page.y -= LEADING + 4
     page.paragraph(
-        'The Final directory contains replay commands, JSON results, the report generator '
-        f"and frozen input hashes. Evaluator commit {freeze['source_revision']}.")
+        f'The {RELEASE_TAG} tag identifies the report and code for grading. The Final '
+        'directory contains reproduction commands, result JSONs and frozen input hashes. '
+        f"Evaluator commit {freeze['source_revision']}.")
+    page.save(pdf, 4)
+
+
+def references_page(pdf, fonts):
+    """Keep references outside the four-page body."""
+    page = Page(fonts)
     page.heading('References')
     page.paragraph('[1] C. Zhu, R. Zhao, and Z. Lu. Neural Spectral Capacity: Measuring and '
                    'Designing Architectures from Network Specification Alone. arXiv:2609.23087, 2026.',
                    gap=3)
     page.paragraph('[2] M. Javaheripi et al. LiteTransformerSearch: Training-free Neural Architecture '
                    'Search for Efficient Language Models. NeurIPS, 2022.')
-    page.save(pdf, 4)
+    page.save(pdf, 5)
 
 
 def selection_comparison(final, baseline, label):
@@ -308,13 +347,13 @@ def selection_comparison(final, baseline, label):
 
 
 def main():
-    """Load validated archives and render a four-page typeset PDF."""
+    """Render the four-page body and a separate reference page."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--font-dir', type=Path, required=True)
     parser.add_argument('--results-dir', type=Path, default=HERE / 'results')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    fonts = {style: FontProperties(fname=args.font_dir / filename, size=12) for style, filename in
+    fonts = {style: FontProperties(fname=args.font_dir / filename, size=FONT_SIZE) for style, filename in
              [('regular', 'Times New Roman.ttf'), ('bold', 'Times New Roman Bold.ttf')]}
     matplotlib.rcParams['pdf.fonttype'] = 42
     development = read('development', args.results_dir)
@@ -329,6 +368,7 @@ def main():
         results_page(pdf, fonts, development, final)
         discussion_page(pdf, fonts, development, final, read('decoder_pilot', args.results_dir),
                         json.loads((HERE / 'freeze.json').read_text()))
+        references_page(pdf, fonts)
 
 
 if __name__ == '__main__':
