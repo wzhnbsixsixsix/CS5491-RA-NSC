@@ -14,7 +14,7 @@ import random
 import statistics
 import time
 
-from nsc import original_nsc, position_example, resource_estimate
+from nsc import nsc_shortcut_bonus, original_nsc, position_example, resource_estimate
 
 ROOT = Path(__file__).resolve().parent
 BUDGETS = (10_000_000, 20_000_000, 30_000_000, 50_000_000)
@@ -101,7 +101,15 @@ def select_trials(pool, scores, k, ppl, seed):
 
 
 def evaluate(split, student_path):
-    """Load only the chosen split's labels and return JSON-serializable results."""
+    """Evaluate a scorer and its ablation from the specified Python module."""
+    spec = importlib.util.spec_from_file_location('student_submission', student_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return evaluate_scores(split, module.score, module.ablation)
+
+
+def evaluate_scores(split, score, ablation):
+    """Score the chosen split before loading its labels for ranking and selection."""
     def read(name):
         """Read a JSON input from the bundled course data directory."""
         return json.loads((ROOT / 'data' / name).read_text())
@@ -109,14 +117,8 @@ def evaluate(split, student_path):
     resources = read('resources.json')
     keys = read('splits.json')[split]
     label_name = 'valid_ppl' if split == 'development' else 'test_ppl'
-    labels = read(split + '_labels.json')
-    ppl = [labels[k][label_name] for k in keys]
-    quality = [-v for v in ppl]
-    spec = importlib.util.spec_from_file_location('student_submission', student_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    methods = {'original_nsc': original_nsc, 'position_example': position_example,
-               'student': module.score, 'ablation': module.ablation}
+    methods = {'original_nsc': original_nsc, 'nsc_shortcut_bonus': nsc_shortcut_bonus,
+               'position_example': position_example, 'student': score, 'ablation': ablation}
     scores, timings = {}, {}
     for name, function in methods.items():
         start = time.perf_counter()
@@ -125,6 +127,9 @@ def evaluate(split, student_path):
     # Use the archive's total field directly: component fields overlap.
     scores['reported_parameters'] = [resources[k]['total'] for k in keys]
     scores['reference_flops'] = [resource_estimate(configs[k])['reference_flops_per_token'] for k in keys]
+    labels = read(split + '_labels.json')
+    ppl = [labels[k][label_name] for k in keys]
+    quality = [-v for v in ppl]
     total = scores['reported_parameters']
     pairs = [(i, j) for i in range(len(keys)) for j in range(i)]
     matched = [(i, j) for i, j in pairs

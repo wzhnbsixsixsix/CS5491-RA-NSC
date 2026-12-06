@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 from evaluate import pair_summary, ranks, correlation, select_trials
-from nsc import original_nsc, position_example, psi_mp, resource_estimate
+from nsc import nsc_shortcut_bonus, original_nsc, position_example, psi_mp, resource_estimate
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,6 +33,12 @@ def main():
     reverse = copy.deepcopy(cfg)
     reverse['d_inner'].reverse()
     assert math.isclose(original_nsc(cfg), original_nsc(reverse), rel_tol=1e-14)
+    for config in (cfg, reverse, {**cfg, 'n_layer': 3, 'n_head': 4, 'd_inner': 256},
+                   {**cfg, 'd_model': 64}):
+        expected_bonus = config['n_layer'] * config['d_model'] * math.log(2)
+        assert math.isclose(nsc_shortcut_bonus(config) - original_nsc(config), expected_bonus)
+    wider_ffn = {**cfg, 'd_inner': [512, 512]}
+    assert nsc_shortcut_bonus(wider_ffn) > nsc_shortcut_bonus(cfg)
     assert position_example(cfg) != position_example(reverse)
     assert resource_estimate(cfg) == resource_estimate(reverse)
     assert resource_estimate(cfg)['projection_parameters'] == 327680
@@ -61,7 +67,7 @@ def main():
     provenance = json.loads((data / 'provenance.json').read_text())
     for filename, expected in provenance['hashes'].items():
         assert hashlib.sha256((data / filename).read_bytes()).hexdigest() == expected
-    print('PASS: MP identities/convergence, reorder controls, resource arithmetic,')
+    print('PASS: MP identities/convergence, reorder and shortcut controls, resource arithmetic,')
     print('rank ties, selection, 200 configurations, split separation and data hashes.')
     print(f"Toy original NSC: {original_nsc(cfg):.9f} (both orders)")
     print(f"Toy position example: {position_example(cfg):.9f} vs {position_example(reverse):.9f}")

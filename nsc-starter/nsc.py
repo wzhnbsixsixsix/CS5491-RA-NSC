@@ -70,6 +70,11 @@ def original_nsc(config):
     return math.fsum(layer_capacities(config))
 
 
+def nsc_shortcut_bonus(config):
+    """Add the standalone identity capacity d*log(2) per layer to original NSC."""
+    return original_nsc(config) + config['n_layer'] * config['d_model'] * math.log(2)
+
+
 def position_example(config):
     """Teaching example: increasing layer weights; not a validated capacity model.
 

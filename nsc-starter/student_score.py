@@ -54,13 +54,13 @@ def ffn_capacity(d, f):
     return float(residual), float(plain)
 
 
-def architecture_score(config, component):
+def architecture_score(config, component, capacity=ffn_capacity):
     """Keep the reference attention term and sum the chosen FFN contribution."""
     d, heads, inner = layers(config)
     # Materialize the terms before summing: a live generator interleaved with
     # NumPy matrix products misaccumulates under math.fsum on NumPy >= 2.4.
     return math.fsum([
-        attention_capacity(d, h) + ffn_capacity(d, f)[component]
+        attention_capacity(d, h) + capacity(d, f)[component]
         for h, f in zip(heads, inner)
     ])
 
