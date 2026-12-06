@@ -2,11 +2,12 @@
 
 The project evaluates whether modeling the FFN identity shortcut improves training-free Transformer architecture ranking and selection. The final run compares the residual-aware scorer and shared-branch ablation with original NSC, original NSC plus a standalone identity score, a positional heuristic, parameter count, reference FLOPs, and random selection.
 
-The grading version is identified by the Git tag `final` in [CS5491-RA-NSC](https://github.com/wzhnbsixsixsix/CS5491-RA-NSC).
+The LaTeX report and its reproducible evaluation are identified by the Git tag `final-latex` in [CS5491-RA-NSC](https://github.com/wzhnbsixsixsix/CS5491-RA-NSC).
 
 | Deliverable | Location |
 | --- | --- |
 | Final report, four pages plus references | [CS5491_RA_NSC_Final_Report.pdf](../output/pdf/CS5491_RA_NSC_Final_Report.pdf) |
+| Editable LaTeX report and generated measurements | [report.tex](report/report.tex), [results.tex](report/results.tex) |
 | Held-out ranking and all eight test-PPL selection settings | [final.json](results/final.json) |
 | Development ranking and all eight validation-PPL selection settings | [development.json](results/development.json) |
 | 16/32/64-draw comparison on development only | [development_sensitivity.json](results/development_sensitivity.json) |
@@ -44,19 +45,23 @@ python3.11 -m venv "$replay_dir/pilot-env"
 "$replay_dir/pilot-env/bin/python" Final/time_decoder.py --output "$replay_dir/decoder_pilot.json"
 ~~~
 
-Regenerate the report using the regular and bold Times New Roman TTFs. The example shows the macOS font directory. The generator reads the checked-in results by default and draws the regret figure directly from the held-out JSON. Add `--results-dir "$replay_dir"` to use re-run JSONs, including the pilot output. The expected output is four A4 body pages plus one reference page, generated in a few seconds.
+## Build the LaTeX report
+
+Install XeLaTeX with Fontspec, AMS Fonts, Geometry, TikZ, and Hyperref, and make Times New Roman available to the operating system. From the repository root, run the generator below. It reads the checked-in JSON results and formats the three tables and vector plot in LaTeX. Add `--results-dir "$replay_dir"` to use re-run JSONs, including the pilot output. If XeLaTeX is outside your PATH, pass `--xelatex /path/to/xelatex`. The expected output is four A4 body pages plus one reference page, generated in a few seconds.
 
 ~~~sh
-python Final/build_report.py --font-dir '/System/Library/Fonts/Supplemental' \
+python Final/build_report.py \
   --output "$replay_dir/CS5491_RA_NSC_Final_Report.pdf"
 ~~~
+
+To edit the paper directly, open the files in `Final/report/` together and compile `report.tex` with XeLaTeX twice. The repository includes the generated `results.tex` so a direct build uses the archived results. Refresh that file after updating the data with `python Final/build_report.py --tex-data Final/report/results.tex`.
 
 ## Code entry points
 
 - [student_score.py](../nsc-starter/student_score.py) implements the Monte Carlo residual score and shared-branch ablation.
 - [nsc.py](../nsc-starter/nsc.py) implements reference NSC, the standalone identity bonus and the resource convention.
 - [evaluate.py](../nsc-starter/evaluate.py) computes rank correlation, size-matched comparisons and budgeted selection.
-- [build_report.py](build_report.py) reads the archived JSON and rebuilds the tables, figure and PDF.
+- [build_report.py](build_report.py) exports archived metrics to LaTeX and compiles the PDF.
 
 ## Interpretation
 

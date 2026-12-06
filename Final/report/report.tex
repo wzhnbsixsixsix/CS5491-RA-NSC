@@ -1,0 +1,308 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,includefoot,footskip=22pt]{geometry}
+\usepackage{amsmath,amsfonts}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Ligatures=TeX]
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{18344B}
+\hypersetup{
+  pdftitle={Residual-Aware Neural Spectral Capacity for Transformer Architecture Selection},
+  pdfauthor={Wang Zenghuan and Zhao Deyi}
+}
+\urlstyle{same}
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\makeatletter
+\renewcommand{\section}{%
+  \@startsection{section}{1}{0pt}{-9pt plus -2pt}{3pt}{\normalfont\normalsize\bfseries\color{ink}}}
+\renewcommand{\@makecaption}[2]{\vskip4pt\noindent\textbf{#1.}\enspace #2\par\vskip3pt}
+\newenvironment{placedfloat}[1]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\def\@captype{#1}%
+}{\end{minipage}\par\medskip}
+\makeatother
+\newcommand{\toprule}{\noalign{\hrule height 0.7pt\vskip3pt}}
+\newcommand{\midrule}{\noalign{\vskip2pt\hrule height 0.4pt\vskip3pt}}
+\newcommand{\bottomrule}{\noalign{\vskip2pt\hrule height 0.7pt}}
+\AtBeginDocument{\fontsize{12}{13.8}\selectfont}
+\newcommand{\Capacity}{\mathcal{C}}
+\input{results.tex}
+
+\begin{document}
+
+\begin{center}
+  {\color{ink}\rule{\linewidth}{0.65pt}}\par
+  \textbf{Residual-Aware Neural Spectral Capacity\\
+          for Transformer Architecture Selection}\par
+  Wang Zenghuan and Zhao Deyi\par
+  CS5491 Artificial Intelligence \enspace$\cdot$\enspace Final Project\par
+  {\color{ink}\rule{\linewidth}{0.35pt}}
+\end{center}
+
+\textbf{Abstract.}
+We test whether modeling the identity shortcut in a Transformer feed-forward
+network improves training-free architecture selection. Our estimator scores
+the composite local Jacobian and removes the capacity of the identity alone.
+Across 100 held-out architectures, Spearman correlation reached
+\RhoRA{} for our score, \RhoNSC{} for original Neural Spectral Capacity
+(NSC), and \RhoAbl{} for an ablation that scores the same branch without the
+shortcut. Including the shortcut improved ordering within matched pairs at
+the frozen setting. All three methods tied on test-perplexity regret in
+\BudgetTies{} budget settings.
+
+\section{Introduction}
+
+Training each candidate in an architecture search can be expensive. NSC
+\cite{zhu2026} estimates the capacity of initialization matrices from
+their dimensions and combines these terms across transformer layers. In a
+feed-forward sublayer, the identity shortcut acts on the branch output in
+the same coordinates, so the capacity of the combined map can depend on
+how that branch aligns with the identity. We ask whether this information
+improves ranking by trained perplexity or the choice of a small shortlist
+under a parameter budget.
+
+\section{Residual-aware capacity}
+
+Let $d$ denote the hidden width and $f$ the feed-forward width. We approximate
+the normalization Jacobian by the identity and the feed-forward residual
+Jacobian by $J=I+B$, where $B=W_2 D W_1$. The independent projection matrices
+$W_1\in\mathbb{R}^{f\times d}$ and $W_2\in\mathbb{R}^{d\times f}$ have
+i.i.d.\ $\mathcal{N}(0,0.02^2)$ entries. The diagonal gate entries of
+$D$ are independent $\operatorname{Bernoulli}(0.5)$ draws.
+Using the capacity $\Capacity(A)=\ln\det(I+A^\top A)$, define
+\begin{equation}
+  \begin{aligned}
+    c_{\mathrm{RA}}(d,f)
+    &=\mathbb{E}\!\left[\Capacity(I+B)\right]-d\ln 2\\
+    &=\mathbb{E}\!\left[
+      \ln\det\!\left(I+\tfrac12(B+B^\top+B^\top B)\right)
+    \right].
+  \end{aligned}
+  \label{eq:centered}
+\end{equation}
+The subtraction makes a zero branch contribute zero. For each $(d,f)$ we
+draw the number of active units from $\operatorname{Binomial}(f,0.5)$ and
+sample only their weights, which is distributionally equivalent to masking
+the full projections. Cholesky factorization evaluates the log determinant.
+We average the signed pair $B,-B$ for each of 32 draws and cache the mean
+by shape. The shared-branch ablation uses
+$c_{\mathrm{abl}}=\mathbb{E}[\Capacity(B)]$ on the same draws.
+
+For depth $L$ with $h_\ell$ heads and feed-forward width $f_\ell$ per layer,
+the score for $X\in\{\mathrm{RA},\mathrm{abl}\}$ is
+\begin{equation}
+  S_X=\sum_{\ell=1}^{L}
+  \bigl[3h_\ell\psi(d,d/h_\ell)+\psi(d,d)+c_X(d,f_\ell)\bigr],
+  \label{eq:score}
+\end{equation}
+where $\psi(m,n)$ is the Marchenko--Pastur approximation for a Gaussian
+projection. Both scores are invariant to reordering the layers. Original
+NSC substitutes $2\psi(d,f_\ell)$ for the composite feed-forward term.
+Our NSC+ control adds $Ld\ln 2$ to the original score, keeping the ordering
+within a group of equal width and depth.
+
+\clearpage
+\section{Experimental protocol}
+
+\textbf{Benchmark and split.}
+The course archive contains 200 GPT-2/Transformer-XL configurations
+attributed to LiteTransformerSearch \cite{javaheripi2022}. It includes
+adaptive embeddings and a memory length of 192. The fixed split gives
+100 development configurations with validation perplexity (PPL) and
+100 held-out configurations with test PPL. Scoring reads hidden width,
+depth, head counts, and feed-forward widths. We froze the estimator and
+evaluation after the development checks.
+
+\textbf{Ranking.}
+We correlate scores with negative PPL using Spearman $\rho$ and Kendall
+$\tau_b$. Scores are rounded to 12 significant digits before identifying ties. The matched
+$\tau_b$ restricts comparisons to pairs with equal hidden width and a
+smaller-to-larger parameter ratio of at least 0.90. We compare with
+original NSC, NSC+, the supplied position-weighted NSC, reported total
+parameters, and reference FLOPs. The FLOP count includes dense projections
+and attention operations for a key length of 384.
+
+\textbf{Budgeted selection.}
+Within each cap of 10M, 20M, 30M or 50M parameters, we rank the same
+feasible pool for every method and reveal the test PPL of the top $k$
+architectures, for $k\in\{1,3\}$. The selection cost is the lowest PPL
+among the chosen architectures. For cap $C$ and shortlist $\mathcal{S}$,
+define regret as
+\begin{equation}
+  R(C,\mathcal{S})
+  =\min_{a\in\mathcal{S}}\operatorname{PPL}(a)
+   -\min_{a:\operatorname{params}(a)\le C}\operatorname{PPL}(a).
+\end{equation}
+Uniform random selection and score tie-breaking use 200 fixed-seed
+trials, each drawn without replacement.
+
+\section{Numerical verification}
+
+Cholesky agreed with a small-matrix SVD calculation, and zero branches, layer
+permutations and equivalent configuration encodings satisfied their
+expected invariants. Compare $B=10^{-3}I$ with the equal-norm skew-symmetric
+branch $B=10^{-3}\bigl[\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr]$.
+Their ablation capacities both equal about
+$2.00\times10^{-6}$, while their sign-averaged residual capacities are
+about $2.50\times10^{-13}$ and $1.00\times10^{-6}$, respectively.
+This demonstrates that the composite score can distinguish branches
+with the same singular values. At four benchmark-scale shapes, the
+largest relative difference against independent 256-draw estimates
+was \EstimateError{}. An explicit Bernoulli-mask SVD reference checked
+the small-shape case.
+
+\begin{placedfloat}{table}
+  \caption{Development ranking under nested Monte Carlo sample counts.
+           Matched columns restrict comparisons to similarly sized designs.}
+  \label{tab:sensitivity}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} lrrrr @{}}
+    \toprule
+    Draws & RA $\rho$ & Ablation $\rho$ & RA matched $\tau_b$ & Ablation matched $\tau_b$ \\
+    \midrule
+    \SensitivityRows
+    \bottomrule
+  \end{tabular*}
+\end{placedfloat}
+
+The nested prefixes reuse the same draws. Overall $\rho$ varies by less than
+$10^{-4}$ for each method, while the small matched-pair advantage for RA at
+32 draws disappears at 16 and 64. We retained the milestone configuration of
+32 draws with seed 202627 for the frozen evaluation.
+
+\clearpage
+\section{Held-out results}
+
+\textbf{Ranking.}
+Table~\ref{tab:ranking} shows that both composite branch scores improve
+overall ranking over original NSC. The difference between RA and the
+shared-branch ablation is much smaller, indicating that the composite branch
+accounts for most of the observed gain on this archive.
+
+\begin{placedfloat}{table}
+  \caption{Ranking against negative PPL. The final set contains
+           \MatchedPairs{} matched pairs out of 4,950 total pairs.
+           Ties count equal scores on the final set. Bold marks the proposed score.}
+  \label{tab:ranking}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} lrrrrr @{}}
+    \toprule
+    Method & Dev.\ $\rho$ & Final $\rho$ & Final $\tau_b$ & Matched $\tau_b$ & Ties \\
+    \midrule
+    \RankingRows
+    \bottomrule
+  \end{tabular*}
+\end{placedfloat}
+
+\textbf{Budgeted selection.}
+Table~\ref{tab:budget} reports the best test PPL revealed by each
+shortlist. RA, original NSC and the shared-branch ablation have identical
+regret in all \BudgetTies{} settings. The higher global rank correlations
+therefore correspond to the same observed shortlist performance for these
+caps and shortlist sizes.
+
+\begin{placedfloat}{table}
+  \caption{Budgeted selection on the held-out set. Method columns show
+    mean best test PPL above regret. Pool gives the feasible architecture
+    count, and Best is the minimum test PPL in that pool. Lower is better.}
+  \label{tab:budget}
+  \centering
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} lrrrrrrrrrrr @{}}
+    \toprule
+    Cap & $k$ & Pool & Best & NSC & NSC+ & Pos. & RA & Abl. & Param. & FLOPs & Rand. \\
+    \midrule
+    \BudgetRows
+    \bottomrule
+  \end{tabular*}
+\end{placedfloat}
+
+NSC+ is the standalone identity control. Pos.\ is the position-weighted
+heuristic, Abl.\ is the shared-branch ablation, Param.\ is reported
+parameters, FLOPs is the reference count, and Rand.\ is uniform random
+selection. Trial dispersion and all development results are in the archive.
+
+\clearpage
+\section{Interpretation and limitations}
+
+\textbf{What the shortcut changes.}
+On the final split, adding a standalone shortcut bonus reduced Spearman
+$\rho$ from \RhoNSC{} to \RhoBonus{}. Modeling the shortcut inside
+the composite branch increased matched $\tau_b$ from \TauAbl{} to
+\TauRA{} relative to the ablation, corresponding to \MatchedRA{} versus
+\MatchedAbl{} concordant pairs out of \MatchedPairs{}. This is a small
+local ranking gain. The development sensitivity and the shared outcomes
+in Table~\ref{tab:budget} limit the evidence for an advantage in screening.
+
+\begin{placedfloat}{figure}
+  \centering
+  \begin{tikzpicture}[x=3.0mm,y=21mm]
+    \foreach \tick/\ticktext in {0/0,0.5/0.5,1/1.0,1.5/1.5} {
+      \draw[black!20] (8,\tick) -- (52,\tick);
+      \draw (7.5,\tick) -- (8,\tick);
+      \node[anchor=east] at (7.4,\tick) {\ticktext};
+    }
+    \draw (8,1.8) -- (8,0) -- (52,0);
+    \foreach \budget in {10,20,30,50} {
+      \draw (\budget,0) -- (\budget,-0.04);
+      \node[anchor=north] at (\budget,-0.04) {\budget M};
+    }
+    \node at (30,-0.35) {Parameter cap};
+    \node[rotate=90] at (2.7,0.9) {Mean regret (PPL)};
+    \RegretPlots
+    \draw[ink,line width=0.75pt] (10,1.6) -- (13,1.6);
+    \fill[ink] (11.5,1.6) circle[radius=1.5pt];
+    \node[anchor=west] at (13,1.6) {$k=1$};
+    \draw[ink,line width=0.75pt,densely dashed] (19,1.6) -- (22,1.6);
+    \filldraw[draw=ink,fill=white] (20.5,1.6) ++(-1.5pt,-1.5pt) rectangle ++(3pt,3pt);
+    \node[anchor=west] at (22,1.6) {$k=3$};
+  \end{tikzpicture}
+  \caption{The effect of shortlist size on mean test-PPL regret.
+    The curves are shared by RA, original NSC, and the shared-branch ablation.}
+  \label{fig:regret}
+\end{placedfloat}
+
+\textbf{Scope.}
+Each architecture has one archived training outcome, and the development
+and holdout sets come from the same source. Matched pairs can share
+architectures or differ in other design features. Training seeds and
+parts of the training protocol are unavailable. The comparisons establish
+performance on this panel. Controlled retraining would be needed to
+attribute changes in trained PPL to the shortcut.
+
+\textbf{Cost.}
+The held-out RA pass took \SecondsRA{}\,s and computed both cached branch
+means. Original NSC took \SecondsNSC{}\,s. A separate synthetic decoder
+pilot measured \PilotThroughput{} tokens/s and \PilotMemory{}\,MiB peak process
+RSS on one CPU thread. The pilot measures the cost of that synthetic workload.
+
+\section{Reproducibility}
+
+\url{https://github.com/wzhnbsixsixsix/CS5491-RA-NSC}\par
+Tag \emph{final-latex} identifies the grading version. See \emph{Final}
+for reproduction commands, archived results, and LaTeX source.\par
+Frozen evaluator commit \EvaluatorRevision{}.
+
+\clearpage
+\begin{thebibliography}{9}
+  \bibitem{zhu2026}
+  C. Zhu, R. Zhao, and Z. Lu.
+  \newblock Neural Spectral Capacity: Measuring and Designing Architectures from
+  Network Specification Alone.
+  \newblock \href{https://arxiv.org/abs/2609.23087}{arXiv:2609.23087}, 2026.
+  \bibitem{javaheripi2022}
+  M. Javaheripi et al.
+  \newblock LiteTransformerSearch: Training-free Neural Architecture Search
+  for Efficient Language Models.
+  \newblock \emph{NeurIPS}, 2022.
+\end{thebibliography}
+
+\end{document}

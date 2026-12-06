@@ -4,7 +4,7 @@ Residual-Aware Neural Spectral Capacity for Transformer Architecture Selection
 
 CS5491 小组成员为 **WZH** 和 **ZDY**。项目研究在 FFN 子块中显式建模恒等捷径，能否改善 Transformer 架构排序和参数预算下的选型。
 
-- [最终报告 PDF](output/pdf/CS5491_RA_NSC_Final_Report.pdf) · [最终实验及完整复现说明](Final/README.md) · [最终评测结果](Final/results/final.json)
+- [最终报告 PDF](output/pdf/CS5491_RA_NSC_Final_Report.pdf) · [LaTeX 源稿](Final/report/report.tex) · [实验及完整复现说明](Final/README.md) · [最终评测结果](Final/results/final.json)
 - [里程碑提交与复现入口（English）](Milestone/README.md)
 - [开发集完整结果](Milestone/results/milestone_development.json) · [机制与数值检查](Milestone/results/milestone_mechanism.json)
 - [项目 Proposal](doc/proposal.pdf)
