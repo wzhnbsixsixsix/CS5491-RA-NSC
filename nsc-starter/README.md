@@ -24,7 +24,7 @@ Final outcomes are held out by protocol. The evaluator loads only the chosen spl
 
 ## Files and schema
 
-- `nsc.py`: MP integral, per-layer and original NSC, an illustrative positional score, and a resource calculator.
+- `nsc.py`: MP integral, per-layer and original NSC, an additive shortcut baseline, an illustrative positional score, and a resource calculator.
 - `student_score.py`: residual scorer and shortcut ablation. `--student path/to/module.py` selects another implementation.
 - `evaluate.py`: rank correlations, size-controlled pair comparisons, and finite-pool selection.
 - `check_starter.py`: numerical identities, convergence, tie handling, resource arithmetic, split and data-integrity checks.
@@ -46,6 +46,8 @@ The original score includes Q/K/V per head, one attention output projection, and
 The fixed standard deviation is 0.02. This is the NSC archived-panel convention, not a claim that every field of the training configuration uses that scale. Embeddings, biases, normalization and the vocabulary head are excluded from this score. `psi_mp` implements the MP approximation with deterministic Simpson quadrature after a change of variable; it does not sample weights. Doubling the default 512 integration steps is checked, and two archived original-NSC values are cross-checked. No new MP derivation is required from students.
 
 `position_example` assigns layer l (starting at 1) weight l/L. It is a teaching example that makes the role of aggregation visible; it is not a validated capacity model. Merely submitting this example is insufficient. Develop and justify one modification, or a substantive controlled investigation of an existing mechanism, with its ablation and limitations. Publication-level novelty and improved benchmark scores are not required.
+
+`nsc_shortcut_bonus` preserves all original projection terms and adds `L*d*ln(2)`, the capacity of one standalone identity per layer. At equal width and depth it adds the same value to every architecture. The project's final evaluation includes this control alongside the shared-branch ablation.
 
 For a two-layer example with d=128, H=[4,4] and FFN widths [256,512]:
 

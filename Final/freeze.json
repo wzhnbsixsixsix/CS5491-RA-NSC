@@ -1,0 +1,42 @@
+{
+  "source_revision": "9a06277c62b2bd144c1806c76f77d618638aa927",
+  "frozen_at": "2026-12-06T18:39:42+08:00",
+  "hash_manifest": "Final/frozen-inputs.sha256",
+  "environment": {
+    "hardware": "Apple M1 MacBook Pro, 16 GB RAM",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "python": "3.12.7",
+    "numpy": "2.4.2",
+    "blas": "Accelerate",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "estimator": {
+    "standard_deviation": 0.02,
+    "gate_probability": 0.5,
+    "draws": 32,
+    "seed": 202627,
+    "sign_averaging": true,
+    "normalization_jacobian": "identity"
+  },
+  "protocol": {
+    "selection_caps": [
+      10000000,
+      20000000,
+      30000000,
+      50000000
+    ],
+    "selection_k": [
+      1,
+      3
+    ],
+    "trials": 200,
+    "selection_seed": "202627 + cap + k",
+    "matched_pairs": "same d_model; min(total)/max(total)>=0.90",
+    "score_precision": "12 significant digits",
+    "development_label": "valid_ppl",
+    "holdout_label": "test_ppl",
+    "reference_key_length": 384,
+    "decision": "Retain the milestone estimator and include the additive shortcut control."
+  }
+}

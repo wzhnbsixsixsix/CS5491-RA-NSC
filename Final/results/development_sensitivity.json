@@ -1,0 +1,633 @@
+{
+  "split": "development",
+  "label": "valid_ppl",
+  "architectures": 100,
+  "seed": 202627,
+  "production_draws": 32,
+  "panels": {
+    "16": {
+      "ranking": {
+        "student": {
+          "spearman_rho": 0.9747014701470147,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4664,
+            "discordant": 286,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8844444444444445
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 147,
+            "discordant": 33,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6333333333333333
+          }
+        },
+        "ablation": {
+          "spearman_rho": 0.9750735073507351,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4667,
+            "discordant": 283,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8856565656565657
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 147,
+            "discordant": 33,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6333333333333333
+          }
+        }
+      },
+      "selection": [
+        {
+          "parameter_cap": 10000000,
+          "k": 1,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 10000000,
+          "k": 3,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 1,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 3,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 1,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 3,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 1,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 3,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        }
+      ]
+    },
+    "32": {
+      "ranking": {
+        "student": {
+          "spearman_rho": 0.9746294629462946,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4664,
+            "discordant": 286,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8844444444444445
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 148,
+            "discordant": 32,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6444444444444445
+          }
+        },
+        "ablation": {
+          "spearman_rho": 0.975061506150615,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4666,
+            "discordant": 284,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8852525252525253
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 147,
+            "discordant": 33,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6333333333333333
+          }
+        }
+      },
+      "selection": [
+        {
+          "parameter_cap": 10000000,
+          "k": 1,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 10000000,
+          "k": 3,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 1,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 3,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 1,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 3,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 1,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 3,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        }
+      ]
+    },
+    "64": {
+      "ranking": {
+        "student": {
+          "spearman_rho": 0.9746054605460546,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4663,
+            "discordant": 287,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8840404040404041
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 147,
+            "discordant": 33,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6333333333333333
+          }
+        },
+        "ablation": {
+          "spearman_rho": 0.9750735073507351,
+          "all_pairs": {
+            "pairs": 4950,
+            "concordant": 4667,
+            "discordant": 283,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.8856565656565657
+          },
+          "size_controlled_pairs": {
+            "pairs": 180,
+            "concordant": 147,
+            "discordant": 33,
+            "score_only_ties": 0,
+            "quality_only_ties": 0,
+            "both_ties": 0,
+            "tau_b": 0.6333333333333333
+          }
+        }
+      },
+      "selection": [
+        {
+          "parameter_cap": 10000000,
+          "k": 1,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 10000000,
+          "k": 3,
+          "eligible": 24,
+          "oracle_ppl": 37.60096283432599,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 37.60096283432599,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 1,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 33.12867929252066,
+              "mean_regret": 3.1747762814305602,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 20000000,
+          "k": 3,
+          "eligible": 65,
+          "oracle_ppl": 29.953903011090098,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 29.953903011090098,
+              "mean_regret": 0.0,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 1,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 30.072121512775375,
+              "mean_regret": 1.8061384691106461,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 30000000,
+          "k": 3,
+          "eligible": 83,
+          "oracle_ppl": 28.26598304366473,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 28.350577703984673,
+              "mean_regret": 0.08459466031994367,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 1,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 27.47451606091973,
+              "mean_regret": 1.547488019171503,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        },
+        {
+          "parameter_cap": 50000000,
+          "k": 3,
+          "eligible": 96,
+          "oracle_ppl": 25.927028041748226,
+          "methods": {
+            "student": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            },
+            "ablation": {
+              "mean_best_ppl": 26.015654771909848,
+              "mean_regret": 0.08862673016162148,
+              "sd_best_ppl": 0.0,
+              "trials": 200
+            }
+          }
+        }
+      ]
+    }
+  }
+}

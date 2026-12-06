@@ -4,7 +4,8 @@ Residual-Aware Neural Spectral Capacity for Transformer Architecture Selection
 
 CS5491 小组成员为 **WZH** 和 **ZDY**。项目研究在 FFN 子块中显式建模恒等捷径，能否改善 Transformer 架构排序和参数预算下的选型。
 
-- [里程碑提交与复现入口（English）](Milestone/README.md) · [报告草稿（PDF）](Milestone/milestone_report.pdf)
+- [最终实验、报告和复现说明](Final/README.md)
+- [里程碑提交与复现入口（English）](Milestone/README.md)
 - [开发集完整结果](Milestone/results/milestone_development.json) · [机制与数值检查](Milestone/results/milestone_mechanism.json)
 - [项目 Proposal](doc/proposal.pdf)
 - [两人分工、交接和验收](doc/WORK_PLAN.md)
@@ -49,4 +50,4 @@ python Milestone/build_milestone_report.py --font-dir '/System/Library/Fonts/Sup
   --output "$replay_dir/milestone_report.pdf"
 ```
 
-本次里程碑仅评估开发集。WZH 与 ZDY 冻结方法、配置及提交 SHA 后，由 ZDY 运行最终评估并归档结果。
+里程碑归档保留当时的开发集结果。最终实验补充了原始 NSC 加恒等捷径分的对照，使用相同的开发集和预留最终集。完整命令和结果见 [Final/README.md](Final/README.md)。
